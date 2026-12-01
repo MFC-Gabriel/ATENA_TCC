@@ -222,7 +222,7 @@ def _pagina_api(recurso, parametros):
         urllib.parse.quote(k, safe="") if v is None else urllib.parse.urlencode({k: v})
         for k, v in parametros.items()
     )
-    headers = {"Accept": "application/json", "User-Agent": "Atena/1.3.2"}
+    headers = {"Accept": "application/json", "User-Agent": "Atena/2.0"}
     if _NVD_API_KEY:
         headers["apiKey"] = _NVD_API_KEY
     request = urllib.request.Request(
