@@ -389,8 +389,6 @@ def _candidatos(cves, resultado, e):
         "Compare produto, versão, configuração e correções instaladas com o boletim.",
         e["nota"],
     ))
-    # A mesma versão de produto (mesmo CPE) tem a mesma lista de CVEs em qualquer equipamento:
-    # cada CVE aparece uma vez por produto/versão e os equipamentos afetados são listados na faixa.
     por_servico = defaultdict(list)
     for cve in cves:
         por_servico[(cve.get("cpe"), cve.get("produto"), cve.get("versao"))].append(cve)

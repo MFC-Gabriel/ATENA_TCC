@@ -1,7 +1,3 @@
-/* ═══════════════════════════════════════════════
-   ATENA — Tema Dark Frio + Esmeralda
-   ═══════════════════════════════════════════════ */
-
 * {
     outline: none;
 }
@@ -14,7 +10,6 @@ QWidget#page {
     background-color: #0a0e1a;
 }
 
-/* ═══════ CARDS ═══════ */
 QFrame#card {
     background-color: #131824;
     border: 1px solid #232a3a;
@@ -39,7 +34,6 @@ QFrame#cardSelected {
     border-radius: 12px;
 }
 
-/* ═══════ TIPOGRAFIA ═══════ */
 QLabel#titleXL {
     color: #e8ecf3;
     font-size: 32px;
@@ -100,7 +94,6 @@ QLabel#severityLow {
     background: transparent;
 }
 
-/* ═══════ BOTÕES ═══════ */
 QPushButton#btnPrimary {
     background-color: #10b981;
     color: #ffffff;
@@ -143,7 +136,6 @@ QPushButton#btnDanger {
 }
 QPushButton#btnDanger:hover  { background-color: #dc2626; }
 
-/* ═══════ CHECKBOX ═══════ */
 QCheckBox {
     color: #e8ecf3;
     font-size: 13px;
@@ -171,7 +163,6 @@ QCheckBox::indicator:disabled {
     border-color: #232a3a;
 }
 
-/* ═══════ RADIO ═══════ */
 QRadioButton {
     color: #e8ecf3;
     font-size: 13px;
@@ -190,7 +181,6 @@ QRadioButton::indicator:checked {
     border: 5px solid #10b981;
 }
 
-/* ═══════ TEXTBOX / SCROLL ═══════ */
 QTextEdit, QTextBrowser {
     background-color: #131824;
     color: #e8ecf3;
@@ -239,7 +229,6 @@ QScrollBar::sub-page:vertical {
     background: transparent;
 }
 
-/* ═══════ PROGRESS BAR ═══════ */
 QProgressBar {
     background-color: #131824;
     border: 1px solid #232a3a;
@@ -253,20 +242,17 @@ QProgressBar::chunk {
     border-radius: 7px;
 }
 
-/* ═══════ SEPARADOR ═══════ */
 QFrame#divider {
     background-color: #232a3a;
     max-height: 1px;
     border: none;
 }
-/* ═══════ CARD SELECIONÁVEL (nível) ═══════ */
 QFrame#cardSelected {
     background-color: #131824;
     border: 2px solid #10b981;
     border-radius: 12px;
 }
 
-/* ═══════ CARDS DE VULNERABILIDADE ═══════ */
 QFrame#vulnItem {
     background-color: #131824;
     border: 1px solid #232a3a;
@@ -322,14 +308,12 @@ QLabel#tagLGPD {
     font-weight: 700;
 }
 
-/* ═══════ MÉTRICAS ═══════ */
 QFrame#metric {
     background-color: #131824;
     border: 1px solid #232a3a;
     border-radius: 10px;
 }
 
-/* ═══════ SCROLL AREAS TRANSPARENTES ═══════ */
 QScrollArea {
     background: transparent;
     border: none;
@@ -346,7 +330,6 @@ QScrollArea > QWidget {
 QScrollArea > QScrollBar:vertical {
     background: transparent;
 }
-/* Componentes da síntese CVSS 1.3 */
 QComboBox#cvssVersion {
     background: #1a2030; color: #e2e8f0; border: 1px solid #334155;
     border-radius: 6px; padding: 7px 10px; min-height: 24px;

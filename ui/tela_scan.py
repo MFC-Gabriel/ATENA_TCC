@@ -1,5 +1,3 @@
-# ui/tela_scan.py - Tela 4: progresso do scan
-
 import re
 import time
 from threading import Event
@@ -23,11 +21,6 @@ from ui.widgets import (
     svg_pixmap,
 )
 
-
-# ──────────────────────────────────────────────
-# FASES
-# ──────────────────────────────────────────────
-
 FASES = [
     {"id": "descoberta", "label": "Descoberta", "cor": "#3b82f6"},
     {"id": "portas", "label": "Portas", "cor": "#10b981"},
@@ -37,11 +30,6 @@ FASES = [
 ]
 
 _COR_FASE = {f["id"]: f["cor"] for f in FASES}
-
-
-# ──────────────────────────────────────────────
-# REGEX PARA EXTRAÇÃO DO LOG
-# ──────────────────────────────────────────────
 
 _RE_HOSTS = re.compile(r"(\d+)\s+host", re.IGNORECASE)
 _RE_PORTAS = re.compile(r":\s+(\d+)\s+porta", re.IGNORECASE)
@@ -66,11 +54,6 @@ def _detectar_fase(msg: str) -> str:
     if "descobrindo" in low or "host(s) encontrado" in low:
         return "descoberta"
     return ""
-
-
-# ──────────────────────────────────────────────
-# THREAD DE SCAN
-# ──────────────────────────────────────────────
 
 
 class ScanThread(QThread):
@@ -150,11 +133,6 @@ class ScanThread(QThread):
                 self.erro.emit(str(e))
 
 
-# ──────────────────────────────────────────────
-# INDICADOR DE FASES
-# ──────────────────────────────────────────────
-
-
 class IndicadorFases(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -223,11 +201,6 @@ class IndicadorFases(QWidget):
                 )
 
 
-# ──────────────────────────────────────────────
-# CARD DE CONTADOR
-# ──────────────────────────────────────────────
-
-
 class ContadorCard(QFrame):
     def __init__(self, icone: str, label: str, cor: str, parent=None):
         super().__init__(parent)
@@ -264,11 +237,6 @@ class ContadorCard(QFrame):
         self.valor.setText(str(valor))
 
 
-# ──────────────────────────────────────────────
-# TELA PRINCIPAL
-# ──────────────────────────────────────────────
-
-
 class TelaScan(QWidget):
     solicitou_concluido = Signal(dict, list)
     solicitou_cancelar = Signal()
@@ -282,25 +250,18 @@ class TelaScan(QWidget):
         self._thread = None
         self._cancelado = False
 
-        # Estado dos contadores
         self._n_hosts = 0
         self._n_portas = 0
         self._n_cves = 0
 
-        # Fases
         self._fase_atual = ""
 
-        # Tempo
         self._inicio = time.time()
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._atualizar_tempo)
 
         self._build_ui()
         self._iniciar_scan()
-
-    # ──────────────────────────────────────────────
-    # LAYOUT
-    # ──────────────────────────────────────────────
 
     def _build_ui(self):
         root = QVBoxLayout(self)
@@ -309,7 +270,6 @@ class TelaScan(QWidget):
 
         root.addStretch(1)
 
-        # ── Header ──
         header = QWidget()
         header_layout = QVBoxLayout(header)
         header_layout.setSpacing(6)
@@ -334,7 +294,6 @@ class TelaScan(QWidget):
         root.addWidget(header)
         root.addSpacing(18)
 
-        # ── Indicador de fases ──
         self.indicador = IndicadorFases()
         ind_row = QWidget()
         ind_layout = make_hbox(ind_row, spacing=0)
@@ -343,7 +302,6 @@ class TelaScan(QWidget):
         root.addWidget(ind_row)
         root.addSpacing(16)
 
-        # ── Contadores ──
         counters_row = QWidget()
         counters_layout = make_hbox(counters_row, spacing=12)
 
@@ -358,7 +316,6 @@ class TelaScan(QWidget):
         root.addWidget(counters_row)
         root.addSpacing(18)
 
-        # ── Barra de progresso ──
         self.progress = QProgressBar()
         self.progress.setRange(0, 100)
         self.progress.setValue(0)
@@ -367,7 +324,6 @@ class TelaScan(QWidget):
         root.addWidget(self.progress)
         root.addSpacing(6)
 
-        # ── Linha de info: pct + tempo ──
         info_row = QWidget()
         info_layout = make_hbox(info_row, spacing=0)
 
@@ -391,7 +347,6 @@ class TelaScan(QWidget):
         root.addWidget(info_row)
         root.addSpacing(10)
 
-        # ── Log ──
         self.log = QPlainTextEdit()
         self.log.setObjectName("logBox")
         self.log.setReadOnly(True)
@@ -399,7 +354,6 @@ class TelaScan(QWidget):
         root.addWidget(self.log, stretch=1)
         root.addSpacing(14)
 
-        # ── Botão Cancelar ──
         btn_row = QWidget()
         btn_layout = make_hbox(btn_row, spacing=10)
         btn_layout.setAlignment(Qt.AlignCenter)
@@ -429,12 +383,7 @@ class TelaScan(QWidget):
         root.addWidget(btn_row)
         root.addStretch(1)
 
-        # Timer para tempo decorrido
         self._timer.start(1000)
-
-    # ──────────────────────────────────────────────
-    # CONTROLE DO SCAN
-    # ──────────────────────────────────────────────
 
     def _iniciar_scan(self):
         if self._cancelado or self._thread is not None:
@@ -465,20 +414,14 @@ class TelaScan(QWidget):
             resultado, hosts = self._pendente
             self.solicitou_concluido.emit(resultado, hosts)
 
-    # ──────────────────────────────────────────────
-    # SLOTS
-    # ──────────────────────────────────────────────
-
     def _on_progresso(self, msg: str, pct: int):
         if self._cancelado:
             return
 
-        # 1. Timestamp
         agora = time.time()
         decorrido = int(agora - self._inicio)
         timestamp = f"[{decorrido // 60:02d}:{decorrido % 60:02d}]"
 
-        # 2. Detecta mudança de fase
         fase = _detectar_fase(msg)
         if fase and fase != self._fase_atual:
             self._fase_atual = fase
@@ -487,11 +430,9 @@ class TelaScan(QWidget):
             self.log.appendPlainText("")
             self.log.appendPlainText(f"─── FASE · {rotulo} ───────────────────")
 
-        # 3. Log com timestamp
         self.log.appendPlainText(f"{timestamp}  {msg}")
         self.log.verticalScrollBar().setValue(self.log.verticalScrollBar().maximum())
 
-        # 4. Extrai contadores
         m = _RE_HOSTS.search(msg)
         if m and "host(s) encontrado" in msg.lower():
             self._n_hosts = int(m.group(1))
@@ -507,7 +448,6 @@ class TelaScan(QWidget):
             self._n_cves = int(m.group(1))
             self.card_cves.set_valor(self._n_cves)
 
-        # 5. Progresso
         if pct >= 0:
             self.progress.setValue(pct)
             self.lbl_pct.setText(f"{pct}%")
@@ -523,10 +463,6 @@ class TelaScan(QWidget):
         self.log.appendPlainText(f"ERRO: {msg}")
         self.lbl_pct.setText("Análise não concluída")
         self.btn_cancelar.setText("Voltar")
-
-    # ──────────────────────────────────────────────
-    # TEMPO
-    # ──────────────────────────────────────────────
 
     def _atualizar_tempo(self):
         decorrido = int(time.time() - self._inicio)

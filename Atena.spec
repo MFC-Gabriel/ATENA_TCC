@@ -1,4 +1,3 @@
-# Receita de distribuição; construir e testar no sistema de destino.
 from pathlib import Path
 import reportlab
 root = Path(SPECPATH)

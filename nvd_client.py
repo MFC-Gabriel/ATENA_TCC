@@ -1,6 +1,3 @@
-# nvd_client.py
-# Cliente isolado para consulta de CVEs na API 2.0 do NVD.
-
 import json
 import re
 import os
@@ -14,23 +11,10 @@ from typing import List, Dict, Optional, Tuple
 _NVD_API_KEY = os.getenv("NVD_API_KEY", "").strip()
 _CACHE: Dict[str, tuple] = {}
 _CACHE_TTL = 3600
-# Limites públicos da NVD: 5 requisições/30 s sem chave e 50/30 s com chave.
 _INTERVALO_REQUISICAO = 0.6 if _NVD_API_KEY else 6
 _ESPERA_NOVA_TENTATIVA = 6
 
-
-# ──────────────────────────────────────────────
-# Mapa de tradução: nome do Nmap → (vendor, product) para CPE 2.3
-# Fonte: https://nvd.nist.gov/products/cpe/search
-# ──────────────────────────────────────────────
-# ──────────────────────────────────────────────
-# Mapa CPE: nome Nmap → (vendor, product)
-# Chaves multi-palavra têm prioridade sobre as de uma palavra.
-# NUNCA use chaves genéricas como "httpd" ou "apache" — elas causam
-# falsos positivos em produtos como "Microsoft HTTPAPI httpd".
-# ──────────────────────────────────────────────
 _CPE_MAP: Dict[str, Tuple[str, str]] = {
-    # Multi-palavra (prioridade alta)
     "apache httpd": ("apache", "http_server"),
     "apache http server": ("apache", "http_server"),
     "apache tomcat": ("apache", "tomcat"),
@@ -39,7 +23,6 @@ _CPE_MAP: Dict[str, Tuple[str, str]] = {
     "vsftpd server": ("vsftpd_project", "vsftpd"),
     "filezilla server": ("filezilla-project", "filezilla_server"),
     "samba smbd": ("samba", "samba"),
-    # Uma palavra (só casam palavra inteira)
     "nginx": ("f5", "nginx"),
     "openssh": ("openbsd", "openssh"),
     "mysql": ("oracle", "mysql"),
@@ -80,16 +63,13 @@ def _produto_para_cpe(produto: str) -> Optional[Tuple[str, str]]:
         return None
     chave = produto.lower().strip()
 
-    # 1. Exato
     if chave in _CPE_MAP:
         return _CPE_MAP[chave]
 
-    # 2. Prefixo: "apache httpd 2.4" começa com "apache httpd"
     for k, v in _CPE_MAP.items():
         if " " in k and chave.startswith(k + " "):
             return v
 
-    # 3. Palavra inteira (evita "Microsoft HTTPAPI httpd" → apache)
     palavras = set(re.findall(r"[a-z0-9_]+", chave))
     for k, v in _CPE_MAP.items():
         if " " not in k and k in palavras:
@@ -137,28 +117,9 @@ def _formatar_cve(cve):
 class NvdError(RuntimeError):
     """Falha de consulta, diferente de uma consulta concluída sem resultados."""
 
-
-# ──────────────────────────────────────────────
-# Correlação por CPE (fluxo documentado da NVD)
-#
-# 1. O produto/versão detectado vira um nome CPE 2.3 candidato. A origem preferida
-#    é o CPE informado pelo próprio Nmap (nmap-service-probes); o mapa interno
-#    `_CPE_MAP` é só um complemento.
-# 2. O candidato é validado no DICIONÁRIO CPE da NVD (nome exato). Sem entrada no
-#    dicionário a NVD não consegue associar a versão a CVEs; o resultado é
-#    "não verificado", nunca um palpite.
-# 3. Os CVEs vêm da API com `cpeName` + `isVulnerable` (sem valor): a NVD avalia
-#    as faixas de versão (versionStart/End) das suas declarações de aplicabilidade.
-# ──────────────────────────────────────────────
-
 _ROTA = "cpeName+isVulnerable"
 _SEGURO = re.compile(r"[A-Za-z0-9._-]+")
 
-
-# ──────────────────────────────────────────────
-# CACHE EM DISCO (melhor esforço; falha de leitura/gravação nunca interrompe a consulta)
-# Guarda apenas produto, versão, CPE e CVEs; nenhum dado da rede analisada.
-# ──────────────────────────────────────────────
 _CACHE_DISCO_TTL = 24 * 3600
 _CACHE_DISCO_VERSAO = 1
 
@@ -229,8 +190,6 @@ def _pagina_api(recurso, parametros):
         f"https://services.nvd.nist.gov/rest/json/{recurso}/2.0?{query}", headers=headers
     )
     for tentativa in range(2):
-        # Também separa chamadas feitas em processos diferentes. O processo é
-        # cancelável pelo chamador, inclusive durante esta espera.
         time.sleep(_INTERVALO_REQUISICAO if tentativa == 0 else _ESPERA_NOVA_TENTATIVA)
         try:
             with urllib.request.urlopen(request, timeout=25) as response:
@@ -296,7 +255,6 @@ def _cpe_nmap_para_par(cpe_nmap: Optional[str]) -> Optional[Tuple[str, str]]:
     if len(partes) < 2 or not all(_SEGURO.fullmatch(x) for x in partes[:2]):
         return None
     par = (partes[0].lower(), partes[1].lower())
-    # Identificadores Dropbear legados; substituição atual confirmada no NVD.
     return {
         ("matt_johnston", "dropbear_ssh_server"): ("dropbear_ssh_project", "dropbear_ssh"),
         ("dropbear_project", "dropbear"): ("dropbear_ssh_project", "dropbear_ssh"),
@@ -314,7 +272,6 @@ def _variantes_versao(versao: str) -> List[Tuple[str, str]]:
     m = re.fullmatch(r"(\d+(?:\.\d+)*)([A-Za-z]+\d*)", v)
     if m:
         variantes.append((m.group(1), m.group(2).lower()))
-    # Sufixo de distribuição após hífen, ex.: '8.0.32-0ubuntu0.22.04.2' → '8.0.32'.
     base = re.match(r"(\d+(?:\.\d+)+)-", v)
     if base and (base.group(1).lower(), "*") not in variantes:
         variantes.append((base.group(1).lower(), "*"))
@@ -351,7 +308,6 @@ def _resolver_cpe(candidatos):
 
 
 def _buscar_cves_por_cpe(cpe_name):
-    # Somente dicionários simples atravessam o Pipe entre os processos.
     return [
         _formatar_cve(item.get("cve", {}))
         for item in _itens_api(
@@ -397,7 +353,7 @@ def consultar_cves(produto, versao, diagnostico=None, cancel_event=None, cpe_nma
             **info,
         )
         _CACHE[chave] = (now, copy.deepcopy(cves), copy.deepcopy(diagnostico))
-        if info.get("candidatos_cpe"):  # só quando houve consulta à NVD
+        if info.get("candidatos_cpe"):
             _gravar_cache_disco(chave, cves, diagnostico)
         return cves
 
@@ -433,8 +389,6 @@ def consultar_cves(produto, versao, diagnostico=None, cancel_event=None, cpe_nma
             metodo_correlacao=_ROTA, cpe=resolvido["cpe"], aplicabilidade="candidato_por_cpe"
         )
         unique[formatted["id"]] = formatted
-    # Preserva o inventário inteiro retornado pela consulta. O limite antigo de
-    # cinco poderia esconder máximos de outra versão e distorcer as barras.
     cves = sorted(
         unique.values(), key=lambda c: (-(c["score"] if c["score"] is not None else -1), c["id"])
     )

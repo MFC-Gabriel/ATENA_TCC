@@ -1,5 +1,3 @@
-# ui/tela_nivel.py - Tela 3: seleção de nível de scan
-
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame,
@@ -10,10 +8,6 @@ from ui.widgets import (
     svg_pixmap, SelectableCard,
 )
 
-
-# ──────────────────────────────────────────────
-# CONFIGURAÇÃO DOS NÍVEIS
-# ──────────────────────────────────────────────
 NIVEIS = [
     {
         "id":       "rapido",
@@ -68,8 +62,6 @@ NIVEIS = [
     },
 ]
 
-
-# Altura fixa dos cards — mantém os 3 alinhados linha a linha
 _ALTURA_CARD = 510
 
 
@@ -91,9 +83,6 @@ class TelaNivel(QWidget):
 
         root.addStretch(1)
 
-        # ══════════════════════════════════════════
-        # HEADER
-        # ══════════════════════════════════════════
         header = QWidget()
         header_layout = QVBoxLayout(header)
         header_layout.setSpacing(8)
@@ -113,9 +102,6 @@ class TelaNivel(QWidget):
         root.addWidget(header)
         root.addSpacing(28)
 
-        # ══════════════════════════════════════════
-        # CARDS
-        # ══════════════════════════════════════════
         cards_row = QWidget()
         cards_layout = make_hbox(cards_row, spacing=18)
         cards_layout.setAlignment(Qt.AlignCenter)
@@ -128,9 +114,6 @@ class TelaNivel(QWidget):
         root.addWidget(cards_row)
         root.addSpacing(28)
 
-        # ══════════════════════════════════════════
-        # BOTÕES
-        # ══════════════════════════════════════════
         btn_row = QWidget()
         btn_layout = make_hbox(btn_row, spacing=14)
         btn_layout.setAlignment(Qt.AlignCenter)
@@ -160,10 +143,6 @@ class TelaNivel(QWidget):
 
         self._atualizar_selecao()
 
-    # ──────────────────────────────────────────────
-    # CARD
-    # ──────────────────────────────────────────────
-
     def _build_card(self, nivel: dict) -> SelectableCard:
         card = SelectableCard(hover_color=nivel["cor"])
         card.setFixedSize(280, _ALTURA_CARD)
@@ -173,7 +152,6 @@ class TelaNivel(QWidget):
         layout.setSpacing(0)
         layout.setAlignment(Qt.AlignTop)
 
-        # ── Ícone ──
         icon_lbl = QLabel()
         icon_lbl.setPixmap(svg_pixmap(nivel["icone"], 52, nivel["cor"]))
         icon_lbl.setAlignment(Qt.AlignCenter)
@@ -182,7 +160,6 @@ class TelaNivel(QWidget):
 
         layout.addSpacing(14)
 
-        # ── Título ──
         title = QLabel(nivel["titulo"])
         title.setAlignment(Qt.AlignCenter)
         title.setStyleSheet(
@@ -193,8 +170,6 @@ class TelaNivel(QWidget):
 
         layout.addSpacing(10)
 
-        # ── Área do badge: altura RESERVADA mesmo quando vazia ──
-        # Isso garante que os 3 cards fiquem alinhados linha a linha.
         badge_area = QWidget()
         badge_area.setFixedHeight(24)
         badge_area.setStyleSheet("background: transparent;")
@@ -217,7 +192,6 @@ class TelaNivel(QWidget):
         layout.addWidget(badge_area)
         layout.addSpacing(6)
 
-        # ── Tempo (fonte maior, mais destaque) ──
         tempo_lbl = QLabel(nivel["tempo"])
         tempo_lbl.setAlignment(Qt.AlignCenter)
         tempo_lbl.setStyleSheet(
@@ -228,7 +202,6 @@ class TelaNivel(QWidget):
 
         layout.addSpacing(12)
 
-        # ── Divisor ──
         div = QFrame()
         div.setFixedHeight(1)
         div.setStyleSheet("background-color: #232a3a; border: none;")
@@ -236,7 +209,6 @@ class TelaNivel(QWidget):
 
         layout.addSpacing(14)
 
-        # ── Resumo ──
         resumo = QLabel(nivel["resumo"])
         resumo.setAlignment(Qt.AlignCenter)
         resumo.setWordWrap(True)
@@ -248,7 +220,6 @@ class TelaNivel(QWidget):
 
         layout.addSpacing(16)
 
-        # ── Features com ícones ALINHADOS em coluna fixa ──
         for i, (status, texto) in enumerate(nivel["inclui"]):
             if i > 0:
                 layout.addSpacing(6)
@@ -256,7 +227,6 @@ class TelaNivel(QWidget):
             row = QWidget()
             row_layout = make_hbox(row, spacing=8)
 
-            # Wrapper de largura fixa → alinha ✓ e ✗ na mesma coluna X
             icon_wrap = QWidget()
             icon_wrap.setFixedWidth(18)
             icon_wrap.setStyleSheet("background: transparent;")
@@ -286,7 +256,6 @@ class TelaNivel(QWidget):
 
         layout.addSpacing(16)
 
-        # ── Divisor ──
         div2 = QFrame()
         div2.setFixedHeight(1)
         div2.setStyleSheet("background-color: #232a3a; border: none;")
@@ -294,7 +263,6 @@ class TelaNivel(QWidget):
 
         layout.addSpacing(10)
 
-        # ── Ideal para ──
         ideal_lbl = QLabel("Ideal para:")
         ideal_lbl.setStyleSheet(
             "color: #5a6478; font-size: 10px;"
@@ -317,10 +285,6 @@ class TelaNivel(QWidget):
 
         card.clicked.connect(lambda: self._selecionar(nivel["id"]))
         return card
-
-    # ──────────────────────────────────────────────
-    # SELEÇÃO
-    # ──────────────────────────────────────────────
 
     def _selecionar(self, nivel_id: str):
         self._selecionado = nivel_id

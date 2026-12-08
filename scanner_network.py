@@ -1,5 +1,3 @@
-# scanner_network.py - Varredura de rede com Nmap + enriquecimento CVE + níveis
-
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
@@ -9,13 +7,8 @@ from utils import validar_rede
 from utils import PORTAS_CRITICAS, PORTAS_MEDIAS
 from nvd_client import consultar_cves
 
-
-# ──────────────────────────────────────────────
-# DEFINIÇÃO DOS NÍVEIS DE SCAN
-# ──────────────────────────────────────────────
 _PORTAS_RAPIDO_STR = "21,22,23,25,53,80,110,135,139,143,443,445,1433,3306,3389,5900,8080"
 
-# O perfil Padrão é um superconjunto do Rápido.
 _PORTAS_PADRAO_LISTA = sorted(
     set(list(PORTAS_CRITICAS.keys()) + list(PORTAS_MEDIAS.keys()) + [443, 8443])
     | {int(p) for p in _PORTAS_RAPIDO_STR.split(",")}
@@ -54,7 +47,6 @@ NIVEIS = {
 
 NIVEL_PADRAO = "padrao"
 
-# Quantos hosts são analisados ao mesmo tempo (cada um roda seu próprio processo do Nmap).
 _HOSTS_EM_PARALELO = 4
 
 
@@ -151,7 +143,6 @@ def evidencias_portas_xml(xml):
 
 
 def _completar_versoes(host, cfg, cancel_event):
-    # A segunda coleta não pode apagar as portas já observadas na primeira.
     portas = ",".join(str(p["porta"]) for p in host["portas"] if p.get("proto", "tcp") == "tcp")
     result = run_job(
         "scanner_network",
@@ -223,7 +214,6 @@ def scan_rede(
     trava = threading.Lock()
 
     def emitir(msg):
-        # Emitido sob trava para que o percentual nunca regrida com hosts em paralelo.
         with trava:
             cb(msg, 10 + int(andamento["concluidos"] / max(len(alive), 1) * 58))
 
@@ -296,8 +286,6 @@ def scan_rede(
             andamento["concluidos"] += 1
         return avisos
 
-    # Vários hosts por vez: o tempo total deixa de ser a soma dos tempos de cada host.
-    # Os resultados e os avisos são reunidos na ordem original dos hosts.
     with ThreadPoolExecutor(max_workers=max(1, min(_HOSTS_EM_PARALELO, len(hosts)))) as pool:
         futuros = [pool.submit(analisar, host) for host in hosts]
         try:

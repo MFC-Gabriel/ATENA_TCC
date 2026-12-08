@@ -49,7 +49,6 @@ def severidade(nota, versao):
 
 
 def _prioridade(a):
-    # Política do projeto: Primary, depois NVD, depois ordem lexical estável.
     return (
         0 if a.get("tipo", "").lower() == "primary" else 1,
         0 if a.get("fonte", "").lower() == "nvd@nist.gov" else 1,
@@ -84,7 +83,6 @@ def extrair_avaliacoes(cve):
                     vetor=campo(data, "vectorString") or None,
                 )
             )
-    # Compatibilidade com objetos de bibliotecas e dados legados.
     for prefix, versao in [("v40", "4.0"), ("v31", "3.1"), ("v30", "3.0"), ("v2", "2.0")]:
         if any(a["versao"] == versao for a in avaliacoes):
             continue

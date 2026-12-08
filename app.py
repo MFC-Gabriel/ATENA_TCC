@@ -1,5 +1,3 @@
-# app.py - Navegação da Atena e exportação PDF
-
 import os
 import sys
 
@@ -37,7 +35,6 @@ def load_qss() -> str:
     with open(qss_path, "r", encoding="utf-8") as f:
         qss = f.read()
 
-    # Substitui placeholder pelo caminho absoluto dos ícones
     icons_dir = resource_path("assets", "icons").replace("\\", "/")
     qss = qss.replace("@ICONS_DIR@", icons_dir)
     return qss
@@ -61,7 +58,6 @@ class AtenaApp(QMainWindow):
         self.resize(1100, 760)
         self.setWindowIcon(QIcon(resource_path("assets", "icons", "shield.svg")))
 
-        # Estado compartilhado
         self.ip_local = obter_ip_local() if ip_local is None else ip_local
         self.range_rede = obter_range_rede(self.ip_local)
         self.nivel = "padrao"
@@ -70,7 +66,6 @@ class AtenaApp(QMainWindow):
         self._closing = False
         self._pdf_thread = None
 
-        # Container
         root = QWidget()
         root.setObjectName("rootWidget")
         self.setCentralWidget(root)
@@ -82,10 +77,6 @@ class AtenaApp(QMainWindow):
 
         self._ir_para_inicial()
         self._center()
-
-    # ──────────────────────────────────────────────
-    # Navegação
-    # ──────────────────────────────────────────────
 
     def _limpar_stack(self):
         while self.stack.count():
@@ -166,10 +157,6 @@ class AtenaApp(QMainWindow):
         tela.solicitou_nova.connect(self._ir_para_inicial)
         tela.solicitou_gerar_pdf.connect(self._gerar_pdf)
         self.stack.addWidget(tela)
-
-    # ──────────────────────────────────────────────
-    # Ações
-    # ──────────────────────────────────────────────
 
     def _apos_cancelar(self):
         self._ir_para_inicial()

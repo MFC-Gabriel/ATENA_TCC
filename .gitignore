@@ -1,4 +1,3 @@
-# Ambientes virtuais e caches Python
 .venv/
 venv/
 env/
@@ -9,12 +8,10 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-# Empacotamento e distribuições geradas
 build/
 dist/
 *.egg-info/
 
-# Relatórios, cache de consultas e arquivos locais
 *.pdf
 *.log
 cache_nvd.json
@@ -22,7 +19,6 @@ cache_nvd.json.tmp
 .env
 .env.*
 
-# Arquivos do editor e do sistema operacional
 .vscode/
 .idea/
 .DS_Store

@@ -167,7 +167,6 @@ def _tema_observacao(item):
     titulo = (item.get("titulo") or "").casefold()
     porta = item.get("porta")
     if porta is None:
-        # Registros antigos de portas locais trazem o número apenas no título.
         prefixo = re.match(r"^porta (\d+)\b", titulo)
         porta = prefixo[1] if prefixo else None
     if porta is not None:

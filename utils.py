@@ -1,13 +1,6 @@
-# utils.py - Inventário, síntese CVSS e validações
-
 import socket
 import ipaddress
 from version import VERSION
-
-
-# ──────────────────────────────────────────────
-# PORTAS DE INTERESSE (valores legados não compõem o indicador CVSS)
-# ──────────────────────────────────────────────
 
 PORTAS_CRITICAS = {
     23: ("Telnet", 30, "Possível Telnet. Se confirmado, o protocolo não oferece criptografia."),
@@ -30,11 +23,6 @@ PORTAS_MEDIAS = {
 }
 
 
-# ──────────────────────────────────────────────
-# Utilitários internos
-# ──────────────────────────────────────────────
-
-
 def _norm_sev(s) -> str:
     """Normaliza severidade para 'alta' / 'media' / 'baixa'."""
     if not s:
@@ -47,11 +35,6 @@ def _norm_sev(s) -> str:
     if s in ("baixa", "low"):
         return "baixa"
     return "media"
-
-
-# ──────────────────────────────────────────────
-# Funções públicas
-# ──────────────────────────────────────────────
 
 
 def obter_ip_local() -> str:

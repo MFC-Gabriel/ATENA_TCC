@@ -1,12 +1,8 @@
-# scanner_local.py - Análise de segurança da máquina local
-
 import ipaddress
 import platform
 import psutil
 import subprocess
 
-
-# Windows CLI usa codepage OEM (cp850 no Brasil), não UTF-8
 _CLI_ENCODING = "cp850" if platform.system() == "Windows" else "utf-8"
 
 
@@ -20,15 +16,10 @@ def _run_cmd(cmd, timeout=10, allowed_codes=(0,)):
 
 def _run_powershell(script, timeout=15):
     from execution import run_command
-    # JSON e formato ISO eliminam dependência de idioma e formato da data.
     prefix = "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $ErrorActionPreference='Stop'; "
     return run_command(['powershell', '-NoProfile', '-Command', prefix + script],
                        timeout, 'utf-8-sig', _cancel_event)
 
-
-# ──────────────────────────────────────────────
-# PARSERS ROBUSTOS (PT-BR + EN)
-# ──────────────────────────────────────────────
 
 def _parse_net_share(saida: str) -> list:
     """
@@ -51,13 +42,11 @@ def _parse_net_share(saida: str) -> list:
 
         nome, recurso = partes[0], partes[1]
 
-        # Segundo campo precisa ser drive (X:\) ou UNC (\\...)
         eh_drive = len(recurso) >= 2 and recurso[1] == ":" and recurso[0].isalpha()
         eh_unc   = recurso.startswith("\\\\")
         if not (eh_drive or eh_unc):
             continue
 
-        # Ignora administrativos: C$, ADMIN$, IPC$, PRINT$
         if nome.endswith("$"):
             continue
 
@@ -88,15 +77,12 @@ def _parse_net_localgroup(saida: str) -> list:
 
         low = stripped.lower()
 
-        
-        # Rodapé que marca fim da lista (varia entre versões do Windows)
         if ("comando concluído com êxito" in low
                 or "comando concluido com exito" in low
                 or "o comando foi concluído" in low
                 or "the command completed" in low):
             break
 
-        # Cabeçalhos eventuais
         if low.startswith((
             "nome de alias", "comentário", "comentario",
             "membros", "alias name", "comment", "members",
@@ -107,10 +93,6 @@ def _parse_net_localgroup(saida: str) -> list:
 
     return contas
 
-
-# ──────────────────────────────────────────────
-# VERIFICAÇÕES
-# ──────────────────────────────────────────────
 
 def _somente_loopback(ip) -> bool:
     """True se o endereço de escuta é loopback (127.0.0.0/8, ::1). Falha de leitura = não loopback."""
@@ -167,7 +149,6 @@ def _verificar_firewall_windows(problemas):
 
 def _verificar_shares_windows(problemas: list):
     import json
-    # Get-SmbShare lista nomes com espaço e independe do idioma; -Special exclui C$, IPC$ etc.
     saida = _run_powershell(
         "ConvertTo-Json -Compress -InputObject "
         "@(Get-SmbShare | Where-Object { -not $_.Special } | Select-Object -ExpandProperty Name)"
@@ -187,7 +168,6 @@ def _verificar_shares_windows(problemas: list):
 
 def _verificar_admins_windows(problemas):
     import json
-    # SID do grupo integrado, independente do idioma do Windows.
     saida = _run_powershell("@(Get-LocalGroupMember -SID 'S-1-5-32-544' | Select-Object -ExpandProperty Name) | ConvertTo-Json -Compress")
     admins = json.loads(saida)
     admins = [admins] if isinstance(admins, str) else (admins or [])
@@ -238,10 +218,6 @@ def _verificar_shares_linux(problemas: list):
     if saida.strip().lower() not in ('active', 'inactive', 'failed'):
         raise ValueError('Estado Samba não reconhecido.')
 
-
-# ──────────────────────────────────────────────
-# FUNÇÃO PRINCIPAL
-# ──────────────────────────────────────────────
 
 def analisar_maquina_local(callback_progresso=None, cancel_event=None, diagnostico=None) -> list:
     from execution import check_cancel, ScanCancelled

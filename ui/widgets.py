@@ -1,5 +1,3 @@
-# ui/widgets.py - Componentes reutilizáveis (SVG render com cor)
-
 import os
 import sys
 
@@ -11,10 +9,6 @@ from PySide6.QtWidgets import (
 )
 
 
-# ──────────────────────────────────────────────
-# RESOLUÇÃO DE CAMINHO
-# ──────────────────────────────────────────────
-
 def resource_path(*parts: str) -> str:
     """Resolve caminho de asset — funciona em dev e em .exe."""
     base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -24,10 +18,6 @@ def resource_path(*parts: str) -> str:
 def icon_path(name: str) -> str:
     return resource_path("assets", "icons", f"{name}.svg")
 
-
-# ──────────────────────────────────────────────
-# RENDER SVG COM COR
-# ──────────────────────────────────────────────
 
 def svg_pixmap(name: str, size: int, color: str = "#10b981") -> QPixmap:
     """
@@ -39,7 +29,6 @@ def svg_pixmap(name: str, size: int, color: str = "#10b981") -> QPixmap:
     path = icon_path(name)
 
     if not os.path.exists(path):
-        # Retorna pixmap vazio para não quebrar a UI
         empty = QPixmap(size, size)
         empty.fill(Qt.transparent)
         print(f"[ícone faltando] {path}")
@@ -48,7 +37,6 @@ def svg_pixmap(name: str, size: int, color: str = "#10b981") -> QPixmap:
     with open(path, "r", encoding="utf-8") as f:
         svg_data = f.read()
 
-    # Substitui currentColor pela cor desejada
     svg_data = svg_data.replace("currentColor", color)
 
     renderer = QSvgRenderer(QByteArray(svg_data.encode("utf-8")))
@@ -68,10 +56,6 @@ def svg_icon(name: str, size: int, color: str = "#10b981") -> QIcon:
     """QIcon com SVG colorido (para uso em QPushButton)."""
     return QIcon(svg_pixmap(name, size, color))
 
-
-# ──────────────────────────────────────────────
-# BUILDERS
-# ──────────────────────────────────────────────
 
 def make_card(parent: QWidget = None, elevated: bool = False) -> QFrame:
     card = QFrame(parent)
@@ -143,10 +127,6 @@ class SelectableCard(QFrame):
         self._hover_color = hover_color
         self._selected = False
 
-    # ──────────────────────────────────────────────
-    # ESTILOS
-    # ──────────────────────────────────────────────
-
     def _style_normal(self) -> str:
         return (
             "QFrame#card {"
@@ -180,10 +160,6 @@ class SelectableCard(QFrame):
         self.style().polish(self)
         self.update()
 
-    # ──────────────────────────────────────────────
-    # EVENTOS
-    # ──────────────────────────────────────────────
-
     def enterEvent(self, event):
         if not self._selected:
             self._aplicar(self._style_hover())
@@ -198,10 +174,6 @@ class SelectableCard(QFrame):
         if event.button() == Qt.LeftButton:
             self.clicked.emit()
         super().mousePressEvent(event)
-
-    # ──────────────────────────────────────────────
-    # API PÚBLICA
-    # ──────────────────────────────────────────────
 
     def set_selected(self, selected: bool):
         self._selected = selected

@@ -1,5 +1,3 @@
-# ui/tela_consentimento.py - Tela 2: consentimento
-
 from PySide6.QtCore import Qt, Signal, QTimer
 from PySide6.QtWidgets import (
     QWidget,
@@ -78,9 +76,6 @@ class TelaConsentimento(QWidget):
 
         root.addStretch(1)
 
-        # ══════════════════════════════════════════
-        # HEADER
-        # ══════════════════════════════════════════
         header = QWidget()
         header_layout = QVBoxLayout(header)
         header_layout.setSpacing(8)
@@ -115,9 +110,6 @@ class TelaConsentimento(QWidget):
             root.addWidget(lbl_faixa)
         root.addSpacing(12)
 
-        # ══════════════════════════════════════════
-        # CARD COM O TEXTO (mesma largura do card inicial: 760px)
-        # ══════════════════════════════════════════
         card = make_card()
         card.setFixedWidth(760)
         card_layout = QVBoxLayout(card)
@@ -130,7 +122,6 @@ class TelaConsentimento(QWidget):
         self.textbox.setFixedHeight(280)
         card_layout.addWidget(self.textbox)
 
-        # Centraliza o card
         card_row = QWidget()
         card_row_layout = make_hbox(card_row, spacing=0)
         card_row_layout.addStretch(1)
@@ -140,9 +131,6 @@ class TelaConsentimento(QWidget):
         root.addWidget(card_row)
         root.addSpacing(14)
 
-        # ══════════════════════════════════════════
-        # STATUS DE LEITURA
-        # ══════════════════════════════════════════
         self.lbl_status = QLabel("Role o termo até o final para habilitar o aceite.")
         self.lbl_status.setAlignment(Qt.AlignCenter)
         self.lbl_status.setStyleSheet(
@@ -151,9 +139,6 @@ class TelaConsentimento(QWidget):
         root.addWidget(self.lbl_status)
         root.addSpacing(12)
 
-        # ══════════════════════════════════════════
-        # CHECKBOX
-        # ══════════════════════════════════════════
         self.check = QCheckBox(
             "  Eu li, compreendi e assumo responsabilidade pelo uso da ferramenta"
         )
@@ -169,9 +154,6 @@ class TelaConsentimento(QWidget):
 
         root.addSpacing(20)
 
-        # ══════════════════════════════════════════
-        # BOTÕES
-        # ══════════════════════════════════════════
         btn_row = QWidget()
         btn_layout = make_hbox(btn_row, spacing=14)
         btn_layout.setAlignment(Qt.AlignCenter)
@@ -196,16 +178,9 @@ class TelaConsentimento(QWidget):
         root.addWidget(btn_row)
         root.addStretch(1)
 
-        # ══════════════════════════════════════════
-        # CONEXÕES DE SCROLL
-        # ══════════════════════════════════════════
         bar = self.textbox.verticalScrollBar()
         bar.valueChanged.connect(self._on_value_changed)
         bar.rangeChanged.connect(self._on_range_changed)
-
-    # ──────────────────────────────────────────────
-    # DETECÇÃO DE LEITURA
-    # ──────────────────────────────────────────────
 
     def showEvent(self, event):
         """Reavalia após o layout ser calculado."""
@@ -231,7 +206,6 @@ class TelaConsentimento(QWidget):
 
         bar = self.textbox.verticalScrollBar()
 
-        # Layout ainda não pronto — ignora
         if not self.isVisible():
             return
 

@@ -1,5 +1,3 @@
-# ui/tela_inicial.py - Tela 1: boas-vindas (hero section)
-
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame,
@@ -28,9 +26,6 @@ class TelaInicial(QWidget):
         root.setContentsMargins(60, 30, 60, 20)
         root.setSpacing(0)
 
-        # ══════════════════════════════════════════
-        # HEADER — ícone + título + subtítulo
-        # ══════════════════════════════════════════
         header = QWidget()
         header_layout = QVBoxLayout(header)
         header_layout.setSpacing(10)
@@ -57,14 +52,10 @@ class TelaInicial(QWidget):
         root.addWidget(header)
         root.addSpacing(24)
 
-        # ══════════════════════════════════════════
-        # CARD — proposta de valor + features
-        # ══════════════════════════════════════════
         card = make_card()
         card.setFixedWidth(760)
         card_layout = make_vbox(card, spacing=0, margins=(32, 24, 32, 24))
 
-        # Intro
         desc = make_title(
             "A ferramenta identifica serviços acessíveis, consulta possíveis CVEs e reúne "
             "indícios técnicos em um painel e em relatório PDF. A duração varia conforme "
@@ -75,14 +66,12 @@ class TelaInicial(QWidget):
         card_layout.addWidget(desc)
         card_layout.addSpacing(18)
 
-        # Divisor fino
         div = QFrame()
         div.setFixedHeight(1)
         div.setStyleSheet("background-color: #232a3a; border: none;")
         card_layout.addWidget(div)
         card_layout.addSpacing(18)
 
-        # Features
         features = [
             ('network', 'Descoberta e serviços', 'Identificação dos hosts que respondem à descoberta e das portas examinadas no perfil escolhido.'),
             ('lock', 'Possíveis correspondências CVE', 'Nos perfis Padrão e Completo, consulta à NVD por produto e versão. A aplicabilidade exige confirmação.'),
@@ -96,7 +85,6 @@ class TelaInicial(QWidget):
             row = QWidget()
             row_layout = make_hbox(row, spacing=16)
 
-            # Ícone
             icon_wrap = QWidget()
             icon_wrap_layout = QVBoxLayout(icon_wrap)
             icon_wrap_layout.setContentsMargins(0, 2, 0, 0)
@@ -105,7 +93,6 @@ class TelaInicial(QWidget):
             icon_wrap.setFixedWidth(30)
             row_layout.addWidget(icon_wrap)
 
-            # Textos
             texts = QWidget()
             texts_layout = QVBoxLayout(texts)
             texts_layout.setContentsMargins(0, 0, 0, 0)
@@ -126,7 +113,6 @@ class TelaInicial(QWidget):
             row_layout.addWidget(texts, stretch=1)
             card_layout.addWidget(row)
 
-        # Centraliza o card
         card_row = QWidget()
         card_row_layout = make_hbox(card_row, spacing=0)
         card_row_layout.addStretch(1)
@@ -136,9 +122,6 @@ class TelaInicial(QWidget):
         root.addWidget(card_row)
         root.addSpacing(24)
 
-        # ══════════════════════════════════════════
-        # IP LOCAL
-        # ══════════════════════════════════════════
         ip_wrap = QWidget()
         ip_layout = make_hbox(ip_wrap, spacing=8)
         ip_layout.setAlignment(Qt.AlignCenter)
@@ -159,9 +142,6 @@ class TelaInicial(QWidget):
         root.addWidget(ip_wrap)
         root.addSpacing(20)
 
-        # ══════════════════════════════════════════
-        # BOTÕES
-        # ══════════════════════════════════════════
         btn_row = QWidget()
         btn_layout = make_hbox(btn_row, spacing=14)
         btn_layout.setAlignment(Qt.AlignCenter)
@@ -188,9 +168,6 @@ class TelaInicial(QWidget):
 
         root.addStretch(1)
 
-        # ══════════════════════════════════════════
-        # ASSINATURA
-        # ══════════════════════════════════════════
         assinatura = QLabel("Developed by PRO Campos Informática")
         assinatura.setAlignment(Qt.AlignCenter)
         assinatura.setStyleSheet(
